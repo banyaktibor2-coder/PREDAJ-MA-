@@ -681,3 +681,48 @@ h1, h2, h3, .logo {
 .ad-form label {
   color: #202820 !important;
 }
+
+/* VYHLADAVANIE MIEST A PSC */
+.location-autocomplete {
+  position: relative;
+  width: 100%;
+}
+
+.location-suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  max-height: 230px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #dce4dd;
+  border-radius: 8px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+}
+
+.location-suggestions button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: none;
+  border-bottom: 1px solid #eeeeee;
+  background: #ffffff;
+  color: #202820;
+  text-align: left;
+  cursor: pointer;
+}
+
+.location-suggestions button:hover {
+  background: #eaf5ed;
+}
+
+.location-suggestions button span {
+  color: #68736b;
+  font-size: 12px;
+  white-space: nowrap;
+}

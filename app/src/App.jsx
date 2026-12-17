@@ -43,6 +43,8 @@ function App() {
   const [location, setLocation] = useState("");
   const [phone, setPhone] = useState("");
   const [photos, setPhotos] = useState([]);
+  const [postalLocations, setPostalLocations] = useState([]);
+  const [showLocationSuggestions, setShowLocationSuggestions] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -60,6 +62,20 @@ function App() {
 
   useEffect(() => {
     loadAds();
+  }, []);
+
+  useEffect(() => {
+    fetch("/postal_codes.json")
+      .then((response) => {
+        if (!response.ok) throw new Error("Nepodarilo sa načítať PSČ");
+        return response.json();
+      })
+      .then((data) => {
+        const unique = Array.from(new Map(data.map((item) => [`${item.municipality_name}|${item.postal_code}`, item])).values());
+        unique.sort((a, b) => Number(b.weight || 0) - Number(a.weight || 0));
+        setPostalLocations(unique);
+      })
+      .catch((error) => console.error("Načítanie miest a PSČ:", error));
   }, []);
 
   async function loadAds() {
@@ -510,13 +526,44 @@ function App() {
                   required
                 />
 
-                <label>Mesto</label>
-                <input
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  placeholder="Napr. Dunajská Streda"
-                  required
-                />
+                <label>Mesto alebo PSČ</label>
+                <div className="location-autocomplete">
+                  <input
+                    value={location}
+                    onChange={(e) => {
+                      setLocation(e.target.value);
+                      setShowLocationSuggestions(true);
+                    }}
+                    onFocus={() => setShowLocationSuggestions(true)}
+                    placeholder="Začni písať mesto alebo PSČ"
+                    autoComplete="off"
+                    required
+                  />
+                  {showLocationSuggestions && location.trim().length >= 2 && (
+                    <div className="location-suggestions">
+                      {postalLocations
+                        .filter((item) => {
+                          const query = location.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s/g, "");
+                          const city = item.municipality_name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+                          return city.includes(query) || item.postal_code.includes(query);
+                        })
+                        .slice(0, 8)
+                        .map((item) => (
+                          <button
+                            type="button"
+                            key={`${item.municipality_code}-${item.postal_code}`}
+                            onClick={() => {
+                              setLocation(`${item.municipality_name}, ${item.postal_code_formatted}`);
+                              setShowLocationSuggestions(false);
+                            }}
+                          >
+                            <strong>{item.municipality_name}</strong>
+                            <span>{item.postal_code_formatted} · {item.district_name}</span>
+                          </button>
+                        ))}
+                    </div>
+                  )}
+                </div>
 
                 <label>Telefónne číslo (povinné)</label>
                 <input
