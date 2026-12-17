@@ -655,3 +655,29 @@ button {
 h1, h2, h3, .logo {
   font-family: "Poppins", sans-serif;
 }
+
+/* OPRAVA VIDITELNOSTI TEXTU */
+.search-field input,
+.ad-form input,
+.ad-form select,
+.ad-form textarea {
+  background-color: #ffffff !important;
+  color: #202820 !important;
+  color-scheme: light;
+  -webkit-text-fill-color: #202820 !important;
+}
+
+.search-field input::placeholder,
+.ad-form input::placeholder,
+.ad-form textarea::placeholder {
+  color: #78827b !important;
+  opacity: 1;
+}
+
+.ad-form h2 {
+  color: #202820 !important;
+}
+
+.ad-form label {
+  color: #202820 !important;
+}
