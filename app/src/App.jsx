@@ -542,7 +542,7 @@ function App() {
                   accept="image/*"
                   multiple
                   onChange={(e) =>
-                    setPhotos(Array.from(e.target.files || []).slice(0, 10))
+                    setPhotos((prev) => [...prev, ...Array.from(e.target.files || [])].slice(0, 10))
                   }
                 />
 
