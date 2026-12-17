@@ -41,6 +41,7 @@ function App() {
   const [price, setPrice] = useState("");
   const [category, setCategory] = useState(categories[0]);
   const [location, setLocation] = useState("");
+  const [phone, setPhone] = useState("");
   const [photos, setPhotos] = useState([]);
 
   useEffect(() => {
@@ -142,8 +143,8 @@ function App() {
       return;
     }
 
-    if (!title.trim() || !price || !location.trim()) {
-      setMessage("Vyplň názov, cenu a mesto.");
+    if (!title.trim() || !price || !location.trim() || !phone.trim()) {
+      setMessage("Vyplň názov, cenu, mesto a telefónne číslo.");
       return;
     }
 
@@ -182,6 +183,7 @@ function App() {
         price: Number(price),
         category,
         location: location.trim(),
+        phone: phone.trim(),
         image_urls: imageUrls,
       });
 
@@ -191,6 +193,7 @@ function App() {
       setDescription("");
       setPrice("");
       setLocation("");
+      setPhone("");
       setCategory(categories[0]);
       setPhotos([]);
       setShowForm(false);
@@ -515,6 +518,16 @@ function App() {
                   required
                 />
 
+                <label>Telefónne číslo (povinné)</label>
+                <input
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+421 9xx xxx xxx"
+                  autoComplete="tel"
+                  required
+                />
+
                 <label>Popis</label>
                 <textarea
                   value={description}
@@ -705,6 +718,20 @@ function App() {
             <p className="detail-location">
               📍 {selectedAd.location}
             </p>
+
+            <div className="seller-contact">
+              <h3>Kontakt na predávajúceho</h3>
+              {selectedAd.phone ? (
+                <>
+                  <p>📞 {selectedAd.phone}</p>
+                  <a href={`tel:${selectedAd.phone.replace(/[^\d+]/g, "")}`}>
+                    Zavolať predávajúcemu
+                  </a>
+                </>
+              ) : (
+                <p>Predávajúci neuviedol telefónne číslo.</p>
+              )}
+            </div>
 
             {session?.user?.id === selectedAd.user_id && (
               <button
